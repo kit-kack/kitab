@@ -1,6 +1,6 @@
 import { ActionIcon, Button, Input, Menu, Popover } from "@mantine/core";
 import { useSearchResult } from "../../hooks/useSearchResult";
-import { ChangeEventHandler, KeyboardEventHandler } from "react";
+import { InputEventHandler, KeyboardEventHandler } from "react";
 import styles from "./search.module.css";
 import { useAtom } from "jotai";
 import {
@@ -80,15 +80,15 @@ export function SearchCenter() {
     );
   }, [searchEngineList, focus]);
 
-  const handleChange: ChangeEventHandler<HTMLInputElement> = (e) => {
-    setSearch(e.target.value);
+  const handleChange: InputEventHandler<HTMLInputElement> = (e) => {
+    setSearch(e.currentTarget.value);
   };
 
-  function redirectToWeb(index: number) {
+  function redirectToWeb(index: number, keyword: string = search) {
     console.log("trigger", index);
-    if (index > -1 && index < searchEngineList.length - 1) {
+    if (index > -1 && index < searchEngineList.length) {
       const engine = searchEngineList[index]!;
-      location.href = engine.url.replace("%s", search);
+      location.href = engine.url.replace("%s", encodeURIComponent(keyword));
     }
   }
 
@@ -181,6 +181,8 @@ export function SearchCenter() {
                   justify="space-between"
                   className="hover:bg-[#f5f5f5] text-left!"
                   key={item + index}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => redirectToWeb(0, item)}
                   styles={{
                     label: {
                       color: theme.search === "light" ? "#ffffffe6" : "#ccc",
