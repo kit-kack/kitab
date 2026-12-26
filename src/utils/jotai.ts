@@ -57,11 +57,12 @@ export function useStorageAtom<T>(storageKey: Key, fallback: T) {
           // 去同步至git仓库
           const gitInfo = await store.get(GIT_INFO_ATOM);
           if (gitInfo && gitInfo.token) {
+            // 同步失败已在 syncConfFile 内记录并提示用户，这里避免未处理的 Promise 拒绝
             syncConfFile(
               gitInfo,
               realKey.substring("local:".length),
               JSON.stringify(newValue)
-            );
+            ).catch(() => {});
           }
         }
       },
