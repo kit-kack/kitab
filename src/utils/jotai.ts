@@ -52,7 +52,8 @@ export function useStorageAtom<T>(storageKey: Key, fallback: T) {
           const scene = await store.get(CURRENT_SCENE_ATOM);
           realKey = key + "_" + scene;
         }
-        storage.setItem(realKey as Key, newValue);
+        // 等待写入完成，避免切换场景后立即刷新页面时丢失变更
+        await storage.setItem(realKey as Key, newValue);
         if (!realKey.endsWith("_temp")) {
           // 去同步至git仓库
           const gitInfo = await store.get(GIT_INFO_ATOM);
